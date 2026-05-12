@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Embedded Spritesheet Metadata Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/meta-png@1.0.5/dist/meta-png.umd.js"></script>
+    <style>
+        :root {
+            --fg: #e8e4d8;
+            --bg: #161616;
+            --shade: #889;
+            --radius: 4px;
+            --content-width: 800px;
+        }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--fg);
+            font-family: Helvetica, Arial, sans-serif;
+            padding: 2em 1em;
+        }
+        main {
+            max-width: var(--content-width);
+            margin: 0 auto;
+        }
+        h1, h2 { margin-top: 0; }
+        .card {
+            border: 1px solid var(--shade);
+            border-radius: var(--radius);
+            padding: 1.5em;
+            margin-bottom: 2em;
+            background: #1e1e1e;
+        }
+        canvas {
+            display: block;
+            margin: 0 auto 1em auto;
+            image-rendering: pixelated; /* Keep pixel art crisp */
+            background: #2a2a2a;
+            border: 1px solid var(--shade);
+            border-radius: var(--radius);
+        }
+        pre {
+            background: #111;
+            padding: 1em;
+            border: 1px solid var(--shade);
+            border-radius: var(--radius);
+            overflow-x: auto;
+            font-size: 0.9em;
+            color: #a8cc7c;
+        }
+        code {
+            font-family: monospace;
+            background: #333;
+            padding: 0.2em 0.4em;
+            border-radius: 3px;
+        }
+        .text-center { text-align: center; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Embedded Spritesheet Metadata</h1>
+        
+        <div class="card text-center">
+            <h2>Live Animation</h2>
+            <canvas id="anim-canvas" width="128" height="128"></canvas>
+            <p>This animation is driven entirely by a single <code>.png</code> file.</p>
+            <p id="status">Loading...</p>
+        </div>
+
+        <div class="card">
+            <h2>How it works (The Spec)</h2>
+            <p>Instead of distributing a PNG image and a separate JSON/XML file for the spritesheet coordinates, the metadata is embedded directly inside the PNG file itself.</p>
+            <ul>
+                <li>The metadata is stored in a standard <code>tEXt</code> or <code>iTXt</code> PNG chunk.</li>
+                <li>The chunk uses a keyword like <code>Spritesheet.TextureAtlas.XML</code> to identify the format.</li>
+                <li>When loading the image, the client extracts this text chunk and parses it to get the sprite coordinates and animations.</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>Extracted XML Metadata</h2>
+            <p>The following XML was extracted directly from the <code>Spritesheet.TextureAtlas.XML</code> text chunk inside <code>spritesheet-bundled.png</code>:</p>
+            <pre><code id="xml-output">Loading XML...</code></pre>
+        </div>
+    </main>
+
+    <script>
+        async function init() {
+            const imgUrl = 'spritesheet-bundled.png';
+            const statusEl = document.getElementById('status');
+            
+            try {
+                // 1. Load image for canvas
+                const img = new Image();
+                img.src = imgUrl;
+                await new Promise((resolve, reject) => {
+                    img.onload = resolve;
+                    img.onerror = () => reject(new Error("Failed to load image. Did you run bundle.js?"));
+                });
+
+                // 2. Fetch binary data to extract metadata
+                const res = await fetch(imgUrl);
+                const buf = await res.arrayBuffer();
+                const bytes = new Uint8Array(buf);
+
+                // 3. Extract XML
+                const xmlString = MetaPNG.getMetadata(bytes, 'Spritesheet.TextureAtlas.XML');
+                if (!xmlString) {
+                    throw new Error("No XML metadata found in PNG.");
+                }
+                document.getElementById('xml-output').textContent = xmlString;
+
+                // 4. Parse XML
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(xmlString, "text/xml");
+                const subTextures = xmlDoc.getElementsByTagName('SubTexture');
+
+                // 5. Find animation frames (e.g., ending in _a and _b)
+                let frameA, frameB;
+                for (let i = 0; i < subTextures.length; i++) {
+                    const name = subTextures[i].getAttribute('name');
+                    if (name.includes('_a')) {
+                        frameA = subTextures[i];
+                        const bName = name.replace('_a', '_b');
+                        for (let j = 0; j < subTextures.length; j++) {
+                            if (subTextures[j].getAttribute('name') === bName) {
+                                frameB = subTextures[j];
+                                break;
+                            }
+                        }
+                        if (frameA && frameB) break;
+                    }
+                }
+
+                if (!frameA || !frameB) {
+                    throw new Error("Could not find _a and _b frames in XML.");
+                }
+
+                statusEl.innerHTML = `Animating: <code>${frameA.getAttribute('name')}</code> & <code>${frameB.getAttribute('name')}</code>`;
+
+                // 6. Animate on canvas
+                const canvas = document.getElementById('anim-canvas');
+                const ctx = canvas.getContext('2d');
+                
+                let isFrameA = true;
+                setInterval(() => {
+                    const frame = isFrameA ? frameA : frameB;
+                    const x = parseInt(frame.getAttribute('x'));
+                    const y = parseInt(frame.getAttribute('y'));
+                    const w = parseInt(frame.getAttribute('width'));
+                    const h = parseInt(frame.getAttribute('height'));
+
+                    // Scale up for visibility (e.g., 4x)
+                    const scale = 4;
+                    canvas.width = w * scale;
+                    canvas.height = h * scale;
+                    
+                    ctx.imageSmoothingEnabled = false;
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, x, y, w, h, 0, 0, canvas.width, canvas.height);
+
+                    isFrameA = !isFrameA;
+                }, 400);
+
+            } catch (err) {
+                statusEl.textContent = "Error: " + err.message;
+                statusEl.style.color = "#ff5555";
+                console.error(err);
+            }
+        }
+        
+        init();
+    </script>
+</body>
+</html>
