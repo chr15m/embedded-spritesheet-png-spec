@@ -16,7 +16,11 @@ When loading a spritesheets, check the PNG metadata for these text chunks and lo
 
 ## Demo
 
-[View the interactive demo](index.html) demonstrating a PNG with embedded TextureAtlas XML being parsed and animated in the browser.
+[View the interactive demo](https://mccormick.cx/games/embedded-spritesheet-png-spec) demonstrating a PNG with embedded TextureAtlas XML being parsed and animated in the browser.
+
+## License
+
+This specification and the accompanying code are released into the Public Domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 
 References:
 

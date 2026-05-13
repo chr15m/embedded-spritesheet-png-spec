@@ -85,9 +85,12 @@
 <body>
     <main>
         <h1>Embedded Spritesheet PNG Standard</h1>
+        <p class="text-center">
+            [<a href="https://github.com/chr15m/embedded-spritesheet-png-spec" style="color: var(--fg);">GitHub</a>]
+        </p>
         
         <div class="text-center">
-            <canvas id="anim-canvas" width="128" height="128"></canvas>
+            <canvas id="anim-canvas" width="64" height="64"></canvas>
             <p id="status">Loading...</p>
         </div>
 
@@ -123,6 +126,11 @@
                 <a id="tool-download-link" style="display: inline-block; background: var(--fg); color: var(--bg); padding: 0.5em 1em; border-radius: var(--radius); text-decoration: none; font-weight: bold;">Download PNG</a>
             </div>
         </div>
+
+        <footer style="margin-top: 3em; text-align: center; font-size: 0.9em; color: var(--shade); border-top: 1px solid var(--shade); padding-top: 1.5em;">
+            <p>An idea by <a href="https://mccormick.cx" style="color: var(--fg);">Chris McCormick</a>.</p>
+            <p>This tool &amp; specification are released into the Public Domain under <a href="https://creativecommons.org/publicdomain/zero/1.0/" style="color: var(--fg);">CC0</a>.</p>
+        </footer>
     </main>
 
     <script>
