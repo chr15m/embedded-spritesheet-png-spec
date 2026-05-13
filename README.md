@@ -12,6 +12,8 @@ The spec is simple. When you create a spritesheet, add the JSON/XML into the PNG
   - (or any other format in the same pattern).
 - Gzip is optional and should follows the iTXt spec for that.
 
+See [`bundle.js`](bundle.js) for a Node.js example of how to embed this metadata programmatically.
+
 When loading a spritesheets, check the PNG metadata for these text chunks and load the data, instead of loading from a separate file.
 
 ## Demo
