@@ -63,9 +63,17 @@
         .tool-panel label:first-child {
             margin-top: 0;
         }
-        .tool-panel input[type="file"] {
+        .tool-panel input[type="file"],
+        .tool-panel select,
+        .tool-panel input[type="text"] {
             margin-top: 0.5em;
             display: block;
+            font-family: inherit;
+        }
+        .tool-panel input[type="text"] {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0.4em;
         }
         .tool-panel button {
             margin-top: 1.5em;
@@ -152,8 +160,17 @@
             <label for="tool-png-input">1. Select base PNG Image:</label>
             <input type="file" id="tool-png-input" accept="image/png">
 
-            <label for="tool-meta-input">2. Select Metadata File(s) (JSON, XML, etc.):</label>
-            <input type="file" id="tool-meta-input" multiple>
+            <label for="tool-meta-input">2. Select Metadata File (JSON, XML, etc.):</label>
+            <input type="file" id="tool-meta-input">
+
+            <label for="tool-meta-key">3. Select Metadata Key:</label>
+            <select id="tool-meta-key">
+                <option value="Spritesheet.TextureAtlas.XML">Spritesheet.TextureAtlas.XML</option>
+                <option value="Spritesheet.TexturePacker.JSON">Spritesheet.TexturePacker.JSON</option>
+                <option value="Spritesheet.Aseprite.JSON">Spritesheet.Aseprite.JSON</option>
+                <option value="other">Other...</option>
+            </select>
+            <input type="text" id="tool-meta-key-other" placeholder="Enter custom key" style="display: none;">
 
             <button id="tool-embed-btn">Embed Metadata</button>
             <p id="tool-status"></p>
@@ -257,6 +274,17 @@
         }
 
         function setupTool() {
+            const keySelect = document.getElementById('tool-meta-key');
+            const keyOther = document.getElementById('tool-meta-key-other');
+
+            keySelect.addEventListener('change', () => {
+                if (keySelect.value === 'other') {
+                    keyOther.style.display = 'block';
+                } else {
+                    keyOther.style.display = 'none';
+                }
+            });
+
             document.getElementById('tool-embed-btn').addEventListener('click', async () => {
                 const pngInput = document.getElementById('tool-png-input');
                 const metaInput = document.getElementById('tool-meta-input');
@@ -268,7 +296,7 @@
                     return;
                 }
                 if (!metaInput.files.length) {
-                    statusEl.textContent = "Please select at least one metadata file.";
+                    statusEl.textContent = "Please select a metadata file.";
                     statusEl.style.color = "#ff5555";
                     return;
                 }
@@ -281,17 +309,18 @@
                     const arrayBuffer = await pngFile.arrayBuffer();
                     let bytes = new Uint8Array(arrayBuffer);
 
+                    let keyword = keySelect.value;
+                    if (keyword === 'other') {
+                        keyword = keyOther.value.trim();
+                        if (!keyword) {
+                            statusEl.textContent = "Please enter a custom key.";
+                            statusEl.style.color = "#ff5555";
+                            return;
+                        }
+                    }
+
                     for (const file of metaInput.files) {
                         const text = await file.text();
-                        let keyword = "Spritesheet." + file.name;
-                        
-                        // Try to use standard keywords based on extension
-                        if (file.name.toLowerCase().endsWith('.xml')) {
-                            keyword = "Spritesheet.TextureAtlas.XML";
-                        } else if (file.name.toLowerCase().endsWith('.json')) {
-                            keyword = "Spritesheet.TexturePacker.JSON";
-                        }
-                        
                         bytes = MetaPNG.addMetadata(bytes, keyword, text);
                     }
 
