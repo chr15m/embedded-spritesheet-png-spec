@@ -80,13 +80,48 @@
         .tool-panel button:hover {
             background: #fff;
         }
+        a {
+            color: var(--fg);
+        }
+        #tool-result {
+            display: none;
+            margin-top: 1.5em;
+            text-align: center;
+            padding-top: 1.5em;
+            border-top: 1px solid var(--shade);
+        }
+        #tool-result-img {
+            max-width: 100%;
+            max-height: 300px;
+            border: 1px solid var(--shade);
+            border-radius: var(--radius);
+            margin-bottom: 1em;
+            image-rendering: pixelated;
+        }
+        #tool-download-link {
+            display: inline-block;
+            background: var(--fg);
+            color: var(--bg);
+            padding: 0.5em 1em;
+            border-radius: var(--radius);
+            text-decoration: none;
+            font-weight: bold;
+        }
+        footer {
+            margin-top: 3em;
+            text-align: center;
+            font-size: 0.9em;
+            color: var(--shade);
+            border-top: 1px solid var(--shade);
+            padding-top: 1.5em;
+        }
     </style>
 </head>
 <body>
     <main>
         <h1>Embedded Spritesheet PNG Standard</h1>
         <p class="text-center">
-            [<a href="https://github.com/chr15m/embedded-spritesheet-png-spec" style="color: var(--fg);">GitHub</a>]
+            [<a href="https://github.com/chr15m/embedded-spritesheet-png-spec">GitHub</a>]
         </p>
         
         <div class="text-center">
@@ -104,7 +139,7 @@
 
         <p>You can <strong>embed any format</strong> like <code>Spritesheet.TexturePacker.JSON</code> or <code>Spritesheet.Aseprite.JSON</code>. This allows for multiple animations to be stored and specified in a single PNG spritesheet.</p>
 
-        <p>See <a href="bundle.js" style="color: var(--fg);"><code>bundle.js</code></a> for a Node.js example of how to embed this metadata programmatically, or use the tool below.</p>
+        <p>See <a href="bundle.js"><code>bundle.js</code></a> for a Node.js example of how to embed this metadata programmatically, or use the tool below.</p>
 
         <h2>Extracted XML Example</h2>
         <p>The following XML was extracted directly from the <code>Spritesheet.TextureAtlas.XML</code> text chunk inside <code>spritesheet.png</code>:</p>
@@ -122,16 +157,16 @@
             <button id="tool-embed-btn">Embed Metadata</button>
             <p id="tool-status"></p>
 
-            <div id="tool-result" style="display: none; margin-top: 1.5em; text-align: center; padding-top: 1.5em; border-top: 1px solid var(--shade);">
-                <img id="tool-result-img" style="max-width: 100%; max-height: 300px; border: 1px solid var(--shade); border-radius: var(--radius); margin-bottom: 1em; image-rendering: pixelated;" alt="Embedded Spritesheet Preview">
+            <div id="tool-result">
+                <img id="tool-result-img" alt="Embedded Spritesheet Preview">
                 <br>
-                <a id="tool-download-link" style="display: inline-block; background: var(--fg); color: var(--bg); padding: 0.5em 1em; border-radius: var(--radius); text-decoration: none; font-weight: bold;">Download PNG</a>
+                <a id="tool-download-link">Download PNG</a>
             </div>
         </div>
 
-        <footer style="margin-top: 3em; text-align: center; font-size: 0.9em; color: var(--shade); border-top: 1px solid var(--shade); padding-top: 1.5em;">
-            <p>An idea by <a href="https://mccormick.cx" style="color: var(--fg);">Chris McCormick</a>.</p>
-            <p>This tool &amp; specification are released into the Public Domain under <a href="https://creativecommons.org/publicdomain/zero/1.0/" style="color: var(--fg);">CC0</a>.</p>
+        <footer>
+            <p>An idea by <a href="https://mccormick.cx">Chris McCormick</a>.</p>
+            <p>This tool &amp; specification are released into the Public Domain under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</p>
         </footer>
     </main>
 
