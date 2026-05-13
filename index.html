@@ -48,6 +48,38 @@
             border-radius: 3px;
         }
         .text-center { text-align: center; }
+        .tool-panel {
+            background: #222;
+            padding: 1.5em;
+            border: 1px solid var(--shade);
+            border-radius: var(--radius);
+            margin-top: 1em;
+        }
+        .tool-panel label {
+            display: block;
+            margin-top: 1em;
+            font-weight: bold;
+        }
+        .tool-panel label:first-child {
+            margin-top: 0;
+        }
+        .tool-panel input[type="file"] {
+            margin-top: 0.5em;
+            display: block;
+        }
+        .tool-panel button {
+            margin-top: 1.5em;
+            background: var(--fg);
+            color: var(--bg);
+            border: none;
+            padding: 0.5em 1em;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .tool-panel button:hover {
+            background: #fff;
+        }
     </style>
 </head>
 <body>
@@ -72,6 +104,25 @@
         <h2>Extracted XML Example</h2>
         <p>The following XML was extracted directly from the <code>Spritesheet.TextureAtlas.XML</code> text chunk inside <code>spritesheet.png</code>:</p>
         <pre><code id="xml-output">Loading XML...</code></pre>
+
+        <h2>Spritesheet Embedding Tool</h2>
+        <p>Use this tool to embed one or more spritesheet metadata files in your spritesheet's PNG file.</p>
+        <div class="tool-panel">
+            <label for="tool-png-input">1. Select base PNG Image:</label>
+            <input type="file" id="tool-png-input" accept="image/png">
+
+            <label for="tool-meta-input">2. Select Metadata File(s) (JSON, XML, etc.):</label>
+            <input type="file" id="tool-meta-input" multiple>
+
+            <button id="tool-embed-btn">Embed Metadata</button>
+            <p id="tool-status"></p>
+
+            <div id="tool-result" style="display: none; margin-top: 1.5em; text-align: center; padding-top: 1.5em; border-top: 1px solid var(--shade);">
+                <img id="tool-result-img" style="max-width: 100%; max-height: 300px; border: 1px solid var(--shade); border-radius: var(--radius); margin-bottom: 1em; image-rendering: pixelated;" alt="Embedded Spritesheet Preview">
+                <br>
+                <a id="tool-download-link" style="display: inline-block; background: var(--fg); color: var(--bg); padding: 0.5em 1em; border-radius: var(--radius); text-decoration: none; font-weight: bold;">Download PNG</a>
+            </div>
+        </div>
     </main>
 
     <script>
@@ -158,8 +209,76 @@
                 console.error(err);
             }
         }
+
+        function setupTool() {
+            document.getElementById('tool-embed-btn').addEventListener('click', async () => {
+                const pngInput = document.getElementById('tool-png-input');
+                const metaInput = document.getElementById('tool-meta-input');
+                const statusEl = document.getElementById('tool-status');
+
+                if (!pngInput.files.length) {
+                    statusEl.textContent = "Please select a PNG file.";
+                    statusEl.style.color = "#ff5555";
+                    return;
+                }
+                if (!metaInput.files.length) {
+                    statusEl.textContent = "Please select at least one metadata file.";
+                    statusEl.style.color = "#ff5555";
+                    return;
+                }
+
+                try {
+                    statusEl.textContent = "Processing...";
+                    statusEl.style.color = "inherit";
+                    
+                    const pngFile = pngInput.files[0];
+                    const arrayBuffer = await pngFile.arrayBuffer();
+                    let bytes = new Uint8Array(arrayBuffer);
+
+                    for (const file of metaInput.files) {
+                        const text = await file.text();
+                        let keyword = "Spritesheet." + file.name;
+                        
+                        // Try to use standard keywords based on extension
+                        if (file.name.toLowerCase().endsWith('.xml')) {
+                            keyword = "Spritesheet.TextureAtlas.XML";
+                        } else if (file.name.toLowerCase().endsWith('.json')) {
+                            keyword = "Spritesheet.TexturePacker.JSON";
+                        }
+                        
+                        bytes = MetaPNG.addMetadata(bytes, keyword, text);
+                    }
+
+                    const blob = new Blob([bytes], { type: 'image/png' });
+                    const url = URL.createObjectURL(blob);
+                    
+                    const resultContainer = document.getElementById('tool-result');
+                    const resultImg = document.getElementById('tool-result-img');
+                    const downloadLink = document.getElementById('tool-download-link');
+                    
+                    // Clean up previous object URL if it exists
+                    if (resultImg.src && resultImg.src.startsWith('blob:')) {
+                        URL.revokeObjectURL(resultImg.src);
+                    }
+
+                    resultImg.src = url;
+                    downloadLink.href = url;
+                    downloadLink.download = pngFile.name.replace(/\.png$/i, '-embedded.png');
+                    
+                    resultContainer.style.display = 'block';
+
+                    statusEl.textContent = "Success! Ready to download.";
+                    statusEl.style.color = "#a8cc7c";
+                } catch (err) {
+                    statusEl.textContent = "Error: " + err.message;
+                    statusEl.style.color = "#ff5555";
+                    console.error(err);
+                }
+            });
+        }
         
         init();
+        setupTool();
     </script>
 </body>
 </html>
