@@ -1,3 +1,6 @@
 .aider*
 .context
+.envrc
+.nrepl-port
+pnpm-lock.yaml
 node_modules
