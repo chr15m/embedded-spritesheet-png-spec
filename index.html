@@ -25,20 +25,12 @@
             margin: 0 auto;
         }
         h1, h2 { margin-top: 0; }
-        .card {
-            border: 1px solid var(--shade);
-            border-radius: var(--radius);
-            padding: 1.5em;
-            margin-bottom: 2em;
-            background: #1e1e1e;
-        }
         canvas {
             display: block;
             margin: 0 auto 1em auto;
             image-rendering: pixelated; /* Keep pixel art crisp */
-            background: #2a2a2a;
-            border: 1px solid var(--shade);
-            border-radius: var(--radius);
+            width: 50%;
+            height: auto;
         }
         pre {
             background: #111;
@@ -60,35 +52,31 @@
 </head>
 <body>
     <main>
-        <h1>Embedded Spritesheet Metadata</h1>
+        <h1>Embedded Spritesheet PNG Standard</h1>
         
-        <div class="card text-center">
-            <h2>Live Animation</h2>
+        <div class="text-center">
             <canvas id="anim-canvas" width="128" height="128"></canvas>
-            <p>This animation is driven entirely by a single <code>.png</code> file.</p>
             <p id="status">Loading...</p>
         </div>
 
-        <div class="card">
-            <h2>How it works (The Spec)</h2>
-            <p>Instead of distributing a PNG image and a separate JSON/XML file for the spritesheet coordinates, the metadata is embedded directly inside the PNG file itself.</p>
-            <ul>
-                <li>The metadata is stored in a standard <code>tEXt</code> or <code>iTXt</code> PNG chunk.</li>
-                <li>The chunk uses a keyword like <code>Spritesheet.TextureAtlas.XML</code> to identify the format.</li>
-                <li>When loading the image, the client extracts this text chunk and parses it to get the sprite coordinates and animations.</li>
-            </ul>
-        </div>
+        <h2>How it works</h2>
+        <p>Instead of distributing a PNG image and a separate JSON/XML file for the spritesheet coordinates, the <strong>metadata is embedded directly inside the PNG file itself</strong>.</p>
+        <ul>
+            <li>The metadata is stored in a standard <code>iTXt</code> PNG chunk.</li>
+            <li>The chunk uses a keyword like <code>Spritesheet.TextureAtlas.XML</code> to identify the format.</li>
+            <li>When loading the image, the client extracts this text chunk and parses it to get the sprite coordinates and animations.</li>
+        </ul>
 
-        <div class="card">
-            <h2>Extracted XML Metadata</h2>
-            <p>The following XML was extracted directly from the <code>Spritesheet.TextureAtlas.XML</code> text chunk inside <code>spritesheet-bundled.png</code>:</p>
-            <pre><code id="xml-output">Loading XML...</code></pre>
-        </div>
+        <p>You can <strong>embed any format</strong> like <code>Spritesheet.TexturePacker.JSON</code> or <code>Spritesheet.Aseprite.JSON</code>. This allows for multiple animations to be stored and specified in a single PNG spritesheet.</p>
+
+        <h2>Extracted XML Example</h2>
+        <p>The following XML was extracted directly from the <code>Spritesheet.TextureAtlas.XML</code> text chunk inside <code>spritesheet.png</code>:</p>
+        <pre><code id="xml-output">Loading XML...</code></pre>
     </main>
 
     <script>
         async function init() {
-            const imgUrl = 'spritesheet-bundled.png';
+            const imgUrl = 'spritesheet.png';
             const statusEl = document.getElementById('status');
             
             try {
@@ -121,9 +109,9 @@
                 let frameA, frameB;
                 for (let i = 0; i < subTextures.length; i++) {
                     const name = subTextures[i].getAttribute('name');
-                    if (name.includes('_a')) {
+                    if (name === 'character_green_walk_a') {
                         frameA = subTextures[i];
-                        const bName = name.replace('_a', '_b');
+                        const bName = 'character_green_walk_b';
                         for (let j = 0; j < subTextures.length; j++) {
                             if (subTextures[j].getAttribute('name') === bName) {
                                 frameB = subTextures[j];
@@ -138,7 +126,7 @@
                     throw new Error("Could not find _a and _b frames in XML.");
                 }
 
-                statusEl.innerHTML = `Animating: <code>${frameA.getAttribute('name')}</code> & <code>${frameB.getAttribute('name')}</code>`;
+                statusEl.innerHTML = `Animating: <code>${frameA.getAttribute('name')}</code> & <code>${frameB.getAttribute('name')}</code> from <code>${imgUrl}</code>`;
 
                 // 6. Animate on canvas
                 const canvas = document.getElementById('anim-canvas');

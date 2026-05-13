@@ -10,5 +10,5 @@ const chunks = extract(imageBuffer);
 // Insert the XML as a text chunk right before the IEND chunk
 chunks.splice(-1, 0, text.encode('Spritesheet.TextureAtlas.XML', xmlString));
 
-fs.writeFileSync('spritesheet-bundled.png', Buffer.from(encode(chunks)));
-console.log('Created spritesheet-bundled.png with embedded XML metadata.');
+fs.writeFileSync('spritesheet.png', Buffer.from(encode(chunks)));
+console.log('Created spritesheet.png with embedded XML metadata.');
